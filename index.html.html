@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INGRES - India Groundwater Resource Estimation System</title>
+    <meta name="description" content="Central Ground Water Board official portal for comprehensive groundwater resource assessment and monitoring across India">
+    <meta name="keywords" content="groundwater, India, CGWB, water resources, GIS, assessment, government">
+    <meta name="author" content="Central Ground Water Board, Government of India">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <div class="government-emblem">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>INGRES</h1>
+                <p>India Groundwater Resource Estimation System</p>
+                <div class="loading-subtitle">Central Ground Water Board<br>Department of WR, RD & GR<br>Ministry of Jal Shakti, Government of India</div>
+            </div>
+            <div class="loading-spinner"></div>
+            <div class="loading-status">Initializing comprehensive GIS mapping system...</div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app hidden">
+        <!-- Government Header -->
+
+
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="government-brand">
+                        <div class="emblem">
+                            <i class="fas fa-landmark"></i>
+                        </div>
+                        <div class="brand-text">
+                            <h1 class="system-name">INGRES</h1>
+                            <p class="system-subtitle">India Groundwater Resource Estimation System</p>
+                            <div class="government-line">Central Ground Water Board | Ministry of Jal Shakti | Government of India</div>
+                        </div>
+                        <div class="version-badge">v4.2</div>
+                    </div>
+                </div>
+                   <!-- Navigation -->
+                <nav class="main-nav">
+                    <button class="nav-tab active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-tab" data-tab="gis">
+                        <i class="fas fa-globe-asia"></i>
+                        <span>GIS view</span>
+                    </button>
+                    <button class="nav-tab" data-tab="mis">
+                        <i class="fas fa-table"></i>
+                        <span>MIS view</span>
+                    </button>
+                    <button class="nav-tab" data-tab="analysis">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analysis</span>
+                    </button>
+                    <button class="nav-tab" data-tab="reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </button>
+                    <button class="nav-tab" data-tab="help">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Help</span>
+                    </button>
+                </nav>
+
+                <div class="header-controls">
+                    <!-- Statistics Display -->
+                    <div class="header-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total</span>
+                            <span class="stat-value" id="header-total">4,245</span>
+                        </div>
+                        <div class="stat-item safe">
+                            <span class="stat-label">Safe</span>
+                            <span class="stat-value" id="header-safe">2,940</span>
+                        </div>
+                        <div class="stat-item semi-critical">
+                            <span class="stat-label">Semi-Critical</span>
+                            <span class="stat-value" id="header-semi-critical">457</span>
+                        </div>
+                    </div>
+                    
+                    <div class="system-status">
+                        <div class="webhook-status" id="webhook-status" title="N8N Workflow Connection">
+                            <i class="fas fa-satellite-dish"></i>
+                            <span class="status-text">Connected</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="dashboard-container">
+                    <div class="dashboard-header">
+                        <div class="header-title">
+                            <h2>National Groundwater Resource Overview</h2>
+                            <div class="assessment-year">Assessment Year: 2024-2025</div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="view-gis-btn">
+                                <i class="fas fa-map"></i>
+                                View GIS Map
+                            </button>
+                            <button class="btn btn-outline" id="export-data-btn">
+                                <i class="fas fa-download"></i>
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Area of Focus Panel -->
+                    <div class="area-focus-panel">
+                        <h3>Area of Focus: INDIA (COUNTRY)</h3>
+                        <div class="focus-stats">
+                            <div class="focus-metric">
+                                <div class="metric-label">Annual Extractable Groundwater</div>
+                                <div class="metric-value">234.52 BCM</div>
+                            </div>
+                            <div class="focus-metric">
+                                <div class="metric-label">Groundwater Extraction</div>
+                                <div class="metric-value">147.92 BCM</div>
+                            </div>
+                            <div class="focus-metric">
+                                <div class="metric-label">Rainfall (mm)</div>
+                                <div class="metric-value" id="rainfall-metric">1065.01 mm</div>
+                            </div>
+                            <div class="focus-metric">
+                                <div class="metric-label">Groundwater Recharge</div>
+                                <div class="metric-value">262.51 BCM</div>
+                            </div>
+                            <div class="focus-metric">
+                                <div class="metric-label">Natural Discharges</div>
+                                <div class="metric-value">26.03 BCM</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- National Statistics Cards -->
+                    <div class="national-stats">
+                        <div class="stat-card safe-card">
+                            <div class="stat-icon safe"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="safe-count">2,940</div>
+                                <div class="stat-label">Safe Units</div>
+                                <div class="stat-percentage">69.3%</div>
+                                <div class="stat-desc">&lt; 70% extraction</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card semi-critical-card">
+                            <div class="stat-icon semi-critical"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="semi-critical-count">457</div>
+                                <div class="stat-label">Semi-Critical Units</div>
+                                <div class="stat-percentage">10.8%</div>
+                                <div class="stat-desc">70-90% extraction</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card critical-card">
+                            <div class="stat-icon critical"><i class="fas fa-exclamation-circle"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="critical-count">139</div>
+                                <div class="stat-label">Critical Units</div>
+                                <div class="stat-percentage">3.3%</div>
+                                <div class="stat-desc">90-100% extraction</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card over-exploited-card">
+                            <div class="stat-icon over-exploited"><i class="fas fa-times-circle"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="over-exploited-count">627</div>
+                                <div class="stat-label">Over-Exploited Units</div>
+                                <div class="stat-percentage">14.8%</div>
+                                <div class="stat-desc">&gt; 100% extraction</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card saline-card">
+                            <div class="stat-icon saline"><i class="fas fa-tint"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="saline-count">82</div>
+                                <div class="stat-label">Saline Areas</div>
+                                <div class="stat-percentage">1.9%</div>
+                                <div class="stat-desc">Poor quality</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIS View -->
+            <div id="gis-tab" class="tab-content">
+                <div class="gis-container">
+                    <div class="gis-sidebar">
+                        <div class="sidebar-header">
+                            <h3><i class="fas fa-filter"></i> Controls & Filters</h3>
+                            <div class="sidebar-subtitle">Assessment Year: 2024-2025</div>
+                        </div>
+                        
+                        <div class="control-section">
+                            <h4>View Level</h4>
+                            <div class="view-level-buttons">
+                                <button class="level-btn active" data-level="country">
+                                    <i class="fas fa-flag"></i>
+                                    <span>Country</span>
+                                </button>
+                                <button class="level-btn" data-level="state">
+                                    <i class="fas fa-map"></i>
+                                    <span>State</span>
+                                </button>
+                                <button class="level-btn" data-level="district">
+                                    <i class="fas fa-map-marker"></i>
+                                    <span>District</span>
+                                </button>
+                                <button class="level-btn" data-level="block">
+                                    <i class="fas fa-location-dot"></i>
+                                    <span>Block</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="control-section">
+                            <h4>Component</h4>
+                            <select id="component-selector" class="form-control">
+                                <option value="recharge">Groundwater Recharge</option>
+                                <option value="extraction">Groundwater Extraction</option>
+                                <option value="quality">Water Quality</option>
+                                <option value="availability">Resource Availability</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-section">
+                            <h4>Period</h4>
+                            <select id="period-selector" class="form-control">
+                                <option value="annual">Annual</option>
+                                <option value="monsoon">Monsoon</option>
+                                <option value="non-monsoon">Non-Monsoon</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-actions">
+                            <button class="btn btn-primary" id="apply-filters-btn">
+                                <i class="fas fa-search"></i>
+                                Apply Filters
+                            </button>
+                            <button class="btn btn-outline" id="reset-filters-btn">
+                                <i class="fas fa-undo"></i>
+                                Reset All
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="map-area">
+                        <div id="main-map" class="main-map"></div>
+                        
+                        <div class="map-controls">
+                            <button class="map-btn" title="Zoom In" id="zoom-in-btn">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button class="map-btn" title="Zoom Out" id="zoom-out-btn">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <button class="map-btn" title="Download Map" id="download-map-btn">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="map-legend">
+                            <h4>Category Legend</h4>
+                            <div class="legend-items">
+                                <div class="legend-item">
+                                    <div class="legend-color safe"></div>
+                                    <span class="legend-text">Safe (&lt; 70%)</span>
+                                    <span class="legend-count">2,940</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color semi-critical"></div>
+                                    <span class="legend-text">Semi-Critical (70-90%)</span>
+                                    <span class="legend-count">457</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color critical"></div>
+                                    <span class="legend-text">Critical (90-100%)</span>
+                                    <span class="legend-count">139</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color over-exploited"></div>
+                                    <span class="legend-text">Over-Exploited (&gt; 100%)</span>
+                                    <span class="legend-count">627</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-color saline"></div>
+                                    <span class="legend-text">Saline Areas</span>
+                                    <span class="legend-count">82</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MIS View -->
+            <div id="mis-tab" class="tab-content">
+                <div class="mis-container">
+                    <div class="mis-header">
+                        <div>
+                            <h2>Management Information System</h2>
+                            <div class="mis-subtitle">Comprehensive groundwater assessment data management</div>
+                        </div>
+                        <div class="mis-actions">
+                            <button class="btn btn-primary" id="refresh-mis-btn">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh Data
+                            </button>
+                            <button class="btn btn-outline" id="export-mis-btn">
+                                <i class="fas fa-table"></i>
+                                Export Table
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mis-filters">
+                        <div class="filter-row">
+                            <div class="filter-group">
+                                <label>Filter by State</label>
+                                <select class="form-control" id="state-filter">
+                                    <option value="">All States</option>
+                                    <option value="punjab">Punjab</option>
+                                    <option value="haryana">Haryana</option>
+                                    <option value="rajasthan">Rajasthan</option>
+                                    <option value="gujarat">Gujarat</option>
+                                    <option value="maharashtra">Maharashtra</option>
+                                </select>
+                            </div>
+                            
+                            <div class="filter-group">
+                                <label>Filter by Category</label>
+                                <select class="form-control" id="category-filter">
+                                    <option value="">All Categories</option>
+                                    <option value="safe">Safe</option>
+                                    <option value="semi-critical">Semi-Critical</option>
+                                    <option value="critical">Critical</option>
+                                    <option value="over-exploited">Over-Exploited</option>
+                                    <option value="saline">Saline</option>
+                                </select>
+                            </div>
+                            
+                            <div class="filter-group">
+                                <label>Search</label>
+                                <input type="search" placeholder="Search units..." class="form-control" id="mis-search">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="data-table-container">
+                        <table class="data-table" id="mis-data-table">
+                            <thead>
+                                <tr>
+                                    <th>Assessment Unit</th>
+                                    <th>State</th>
+                                    <th class="numeric">Annual Recharge<br><small>(mm/year)</small></th>
+                                    <th class="numeric">Annual Extraction<br><small>(mm/year)</small></th>
+                                    <th class="numeric">Stage of Extraction<br><small>(%)</small></th>
+                                    <th>Classification</th>
+                                    <th class="actions">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mis-table-body">
+                                <!-- Data populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            Showing <span id="page-start">1</span>-<span id="page-end">25</span> of <span id="total-records">4,245</span> records
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="btn btn-outline" id="prev-page">
+                                <i class="fas fa-chevron-left"></i> Previous
+                            </button>
+                            <div class="page-numbers" id="page-numbers">
+                                <button class="page-btn active" data-page="1">1</button>
+                                <button class="page-btn" data-page="2">2</button>
+                                <button class="page-btn" data-page="3">3</button>
+                            </div>
+                            <button class="btn btn-outline" id="next-page">
+                                Next <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Tab -->
+            <div id="analysis-tab" class="tab-content">
+                <div class="analysis-container">
+                    <div class="analysis-header">
+                        <h2>Advanced Analytics Dashboard</h2>
+                        <div class="analysis-subtitle">Comprehensive groundwater resource analysis and forecasting</div>
+                    </div>
+                    
+                    <div class="analysis-grid">
+                        <div class="analysis-panel trend-panel">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-chart-line"></i> 5-Year Trend Analysis</h3>
+                            </div>
+                            <div class="chart-container" style="height: 300px; position: relative;">
+                                <canvas id="trend-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-panel distribution-panel">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-pie-chart"></i> Category Distribution</h3>
+                            </div>
+                            <div class="chart-container" style="height: 300px; position: relative;">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="analysis-panel comparison-panel">
+                            <div class="panel-header">
+                                <h3><i class="fas fa-exclamation-triangle"></i> Critical Areas Alert</h3>
+                            </div>
+                            <div class="alert-content">
+                                <div class="alert-stat">
+                                    <div class="alert-number">627</div>
+                                    <div class="alert-label">Over-Exploited Units</div>
+                                    <div class="alert-trend">+47 from last year</div>
+                                </div>
+                                <button class="btn btn-primary">View Details</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="reports-tab" class="tab-content">
+                <div class="reports-container">
+                    <div class="reports-header">
+                        <h2>Assessment Reports & Publications</h2>
+                        <div class="reports-subtitle">Official CGWB reports and data publications</div>
+                    </div>
+                    
+                    <div class="reports-grid">
+                        <div class="report-card featured">
+                            <div class="report-badge">Latest</div>
+                            <div class="report-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <div class="report-content">
+                                <h3>Annual Groundwater Assessment Report 2024-25</h3>
+                                <p>Comprehensive assessment of groundwater resources across India following GEC 2015 methodology.</p>
+                                <div class="report-meta">
+                                    <span><i class="fas fa-calendar"></i> March 2025</span>
+                                    <span><i class="fas fa-download"></i> 12,847 downloads</span>
+                                </div>
+                                <button class="btn btn-primary" id="download-annual-report">
+                                    <i class="fas fa-download"></i>
+                                    Download PDF
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="report-card urgent">
+                            <div class="report-badge urgent">Urgent</div>
+                            <div class="report-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="report-content">
+                                <h3>Critical Areas Report</h3>
+                                <p>Special focus on 766 assessment units requiring immediate attention.</p>
+                                <button class="btn btn-primary urgent" id="download-critical-report">
+                                    <i class="fas fa-bolt"></i>
+                                    Priority Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Tab -->
+            <div id="help-tab" class="tab-content">
+                <div class="help-container">
+                    <div class="help-header">
+                        <h2>INGRES Help & Documentation</h2>
+                        <div class="help-version">Version 4.2 | Build 2025.09.05</div>
+                    </div>
+                    
+                    <div class="help-grid">
+                        <div class="help-section">
+                            <div class="help-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <h3>Getting Started</h3>
+                            <p>Learn to navigate and use the INGRES portal effectively.</p>
+                        </div>
+                        
+                        <div class="help-section">
+                            <div class="help-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <h3>GEC 2015 Methodology</h3>
+                            <p>Understanding groundwater resource assessment classifications.</p>
+                        </div>
+                        
+                        <div class="help-section">
+                            <div class="help-icon">
+                                <i class="fas fa-headset"></i>
+                            </div>
+                            <h3>Support & Contact</h3>
+                            <p>Get help and technical support for INGRES.</p>
+                            <div class="contact-info">
+                                <div class="contact-item">
+                                    <i class="fas fa-envelope"></i>
+                                    <span>ingres-support@cgwb.gov.in</span>
+                                </div>
+                                <div class="contact-item">
+                                    <i class="fas fa-phone"></i>
+                                    <span>+91-11-2436-0876</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Plus Icon -->
+        <div class="plus-icon-container">
+            <button class="plus-icon" id="plus-icon" title="Advanced Features">
+                <i class="fas fa-plus"></i>
+            </button>
+            <div class="plus-menu hidden" id="plus-menu">
+                <div class="plus-menu-item" id="add-point">
+                    <i class="fas fa-map-pin"></i>
+                    <span>Add Analysis Point</span>
+                </div>
+                <div class="plus-menu-item" id="create-bookmark">
+                    <i class="fas fa-bookmark"></i>
+                    <span>Bookmark View</span>
+                </div>
+                <div class="plus-menu-item" id="share-view">
+                    <i class="fas fa-share-alt"></i>
+                    <span>Share Current View</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chatbot -->
+        <div class="chatbot-container">
+            <button class="chatbot-trigger" id="chatbot-trigger">
+                <i class="fas fa-robot"></i>
+                <div class="chatbot-pulse"></div>
+            </button>
+            
+            <div class="chatbot-panel hidden" id="chatbot-panel">
+                <div class="chatbot-header">
+                    <div class="chatbot-info">
+                        <h3>INGRES Assistant</h3>
+                        <div class="chatbot-status">
+                            <div class="status-indicator connected"></div>
+                            <span>AI Assistant Ready</span>
+                        </div>
+                    </div>
+                    <button class="panel-close" id="close-chatbot">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="chatbot-messages" id="chatbot-messages">
+                    <!-- Messages populated by JavaScript -->
+                </div>
+                
+                <div class="chatbot-input-area">
+                    <div class="input-group">
+                        <input type="text" placeholder="Type your message here..." id="chatbot-input" class="form-control">
+                        <button class="send-button" id="send-message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
